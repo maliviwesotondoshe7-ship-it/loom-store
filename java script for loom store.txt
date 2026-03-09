@@ -1,0 +1,455 @@
+// SECTION: Initial product data
+// Products are modeled as dropship items coming from supplier links.
+// In a real app, these would come from a database or API.
+
+const products = [
+  {
+    id: 'loom-1',
+    title: 'Minimal LED desk lamp',
+    tagline: 'Space-saving, USB powered task lighting',
+    price: 24.99,
+    compareAt: 39.99,
+    marginPercent: 22,
+    supplier: 'alibaba',
+    supplierLabel: 'Alibaba factory',
+    supplierLink:
+      'https://www.alibaba.com/product-detail/sample-minimal-led-desk-lamp_1600000000000.html',
+    image:
+      'https://images.pexels.com/photos/792032/pexels-photo-792032.jpeg?auto=compress&cs=tinysrgb&w=800',
+    isFlash: true,
+  },
+  {
+    id: 'loom-2',
+    title: 'Ergonomic office chair',
+    tagline: 'Mesh back, adjustable armrest comfort',
+    price: 119.0,
+    compareAt: 189.0,
+    marginPercent: 18,
+    supplier: 'amazon',
+    supplierLabel: 'Amazon bestseller',
+    supplierLink: 'https://www.amazon.com/dp/B000000000',
+    image:
+      'https://images.pexels.com/photos/2157683/pexels-photo-2157683.jpeg?auto=compress&cs=tinysrgb&w=800',
+    isFlash: false,
+  },
+  {
+    id: 'loom-3',
+    title: 'Wireless earbuds with case',
+    tagline: 'Bluetooth 5.3, 24h battery life',
+    price: 32.5,
+    compareAt: 59.0,
+    marginPercent: 25,
+    supplier: 'aliexpress',
+    supplierLabel: 'AliExpress trend',
+    supplierLink: 'https://www.aliexpress.com/item/1000000000.html',
+    image:
+      'https://images.pexels.com/photos/7156888/pexels-photo-7156888.jpeg?auto=compress&cs=tinysrgb&w=800',
+    isFlash: true,
+  },
+];
+
+// Simple in-memory cart
+let cart = [];
+
+// SECTION: DOM helpers
+const qs = (selector) => document.querySelector(selector);
+const qsa = (selector) => Array.from(document.querySelectorAll(selector));
+
+const formatMoney = (value) => `$${value.toFixed(2)}`;
+
+// SECTION: Render products
+function buildProductCard(product) {
+  const card = document.createElement('article');
+  card.className = 'product-card';
+  card.dataset.id = product.id;
+  card.dataset.supplier = product.supplier;
+
+  const badgeText =
+    product.supplier === 'alibaba'
+      ? 'Alibaba pick'
+      : product.supplier === 'amazon'
+      ? 'Amazon prime-ready'
+      : 'AliExpress trend';
+
+  card.innerHTML = `
+    <span class="product-badge">${badgeText}</span>
+    <div class="product-image-wrapper">
+      <img class="product-image" src="${product.image}" alt="${product.title}" />
+    </div>
+    <h3 class="product-title">${product.title}</h3>
+    ${product.tagline ? `<p class="product-tagline">${product.tagline}</p>` : ''}
+    <div class="product-meta-row">
+      <div>
+        <div class="product-price">${formatMoney(product.price)}</div>
+        ${
+          typeof product.compareAt === 'number'
+            ? `<div class="product-price-compare">${formatMoney(product.compareAt)}</div>`
+            : ''
+        }
+      </div>
+      <div class="product-supplier-group">
+        <div class="product-supplier">${product.supplierLabel}</div>
+        <div class="product-margin-pill">Your margin ~${product.marginPercent}%</div>
+      </div>
+    </div>
+    <div class="product-actions">
+      <button class="btn btn-primary" type="button" data-action="add-to-cart">Add to cart</button>
+      <button class="product-view-link" type="button" data-action="open-supplier">View supplier</button>
+    </div>
+  `;
+
+  return card;
+}
+
+function renderProducts(filterSupplier = 'all', searchTerm = '') {
+  const grid = qs('#product-grid');
+  grid.innerHTML = '';
+
+  const normalizedSearch = searchTerm.trim().toLowerCase();
+
+  const filtered = products.filter((product) => {
+    const matchesSupplier =
+      filterSupplier === 'all'
+        ? true
+        : filterSupplier === 'flash'
+        ? product.isFlash
+        : product.supplier === filterSupplier;
+
+    const matchesSearch =
+      !normalizedSearch ||
+      product.title.toLowerCase().includes(normalizedSearch) ||
+      (product.tagline && product.tagline.toLowerCase().includes(normalizedSearch));
+
+    return matchesSupplier && matchesSearch;
+  });
+
+  filtered.forEach((product) => {
+    grid.appendChild(buildProductCard(product));
+  });
+}
+
+// SECTION: Cart logic
+function getCartItem(productId) {
+  return cart.find((item) => item.id === productId);
+}
+
+function addToCart(productId) {
+  const product = products.find((p) => p.id === productId);
+  if (!product) return;
+
+  const existing = getCartItem(productId);
+  if (existing) {
+    existing.qty += 1;
+  } else {
+    cart.push({ id: productId, qty: 1 });
+  }
+
+  renderCart();
+}
+
+function updateQuantity(productId, delta) {
+  const item = getCartItem(productId);
+  if (!item) return;
+
+  item.qty += delta;
+  if (item.qty <= 0) {
+    cart = cart.filter((i) => i.id !== productId);
+  }
+
+  renderCart();
+}
+
+function removeFromCart(productId) {
+  cart = cart.filter((i) => i.id !== productId);
+  renderCart();
+}
+
+function calculateCartTotals() {
+  let itemsCount = 0;
+  let subtotal = 0;
+  let marginValue = 0;
+
+  cart.forEach((cartItem) => {
+    const product = products.find((p) => p.id === cartItem.id);
+    if (!product) return;
+
+    itemsCount += cartItem.qty;
+    subtotal += product.price * cartItem.qty;
+
+    const marginForItem = (product.price * product.marginPercent) / 100;
+    marginValue += marginForItem * cartItem.qty;
+  });
+
+  return { itemsCount, subtotal, marginValue };
+}
+
+function renderCart() {
+  const container = qs('#cart-items');
+  container.innerHTML = '';
+
+  if (cart.length === 0) {
+    container.innerHTML =
+      '<p class="cart-empty">Your cart is empty. Add products from Alibaba, Amazon, or AliExpress to start.</p>';
+  } else {
+    cart.forEach((cartItem) => {
+      const product = products.find((p) => p.id === cartItem.id);
+      if (!product) return;
+
+      const row = document.createElement('div');
+      row.className = 'cart-item';
+      row.dataset.id = cartItem.id;
+
+      row.innerHTML = `
+        <div class="cart-item-thumb">
+          <img src="${product.image}" alt="${product.title}" />
+        </div>
+        <div class="cart-item-main">
+          <div class="cart-item-title">${product.title}</div>
+          <div class="cart-item-supplier">${product.supplierLabel}</div>
+          <button class="cart-remove" type="button" data-action="remove">Remove</button>
+        </div>
+        <div class="cart-item-controls">
+          <button class="cart-qty-btn" type="button" data-action="decrease">−</button>
+          <span class="cart-qty-value">${cartItem.qty}</span>
+          <button class="cart-qty-btn" type="button" data-action="increase">+</button>
+          <div class="cart-item-price">${formatMoney(product.price * cartItem.qty)}</div>
+        </div>
+      `;
+
+      container.appendChild(row);
+    });
+  }
+
+  const { itemsCount, subtotal, marginValue } = calculateCartTotals();
+
+  qs('#cart-count').textContent = itemsCount;
+  qs('#cart-items-count').textContent = itemsCount;
+  qs('#cart-subtotal').textContent = formatMoney(subtotal);
+  qs('#cart-margin').textContent = formatMoney(marginValue);
+
+  const checkoutButton = qs('#checkout-button');
+  checkoutButton.disabled = itemsCount === 0;
+
+  renderCheckoutSummary();
+}
+
+// SECTION: Checkout summary + simulated pay
+function renderCheckoutSummary() {
+  const summaryContainer = qs('#checkout-summary');
+  const { itemsCount, subtotal, marginValue } = calculateCartTotals();
+
+  if (itemsCount === 0) {
+    summaryContainer.innerHTML =
+      '<p class="cart-empty">Cart is empty. Add items to simulate a Loom checkout.</p>';
+    return;
+  }
+
+  const supplierBreakdown = {};
+  cart.forEach((cartItem) => {
+    const product = products.find((p) => p.id === cartItem.id);
+    if (!product) return;
+    const key = product.supplier;
+    if (!supplierBreakdown[key]) {
+      supplierBreakdown[key] = { label: product.supplierLabel, value: 0 };
+    }
+    supplierBreakdown[key].value += product.price * cartItem.qty;
+  });
+
+  const supplierLines = Object.values(supplierBreakdown)
+    .map(
+      (entry) =>
+        `<div class="checkout-summary-item"><span>${entry.label}</span><span>${formatMoney(
+          entry.value,
+        )}</span></div>`,
+    )
+    .join('');
+
+  summaryContainer.innerHTML = `
+    <div class="checkout-summary-line">
+      <span>Items</span>
+      <span>${itemsCount}</span>
+    </div>
+    <div class="checkout-summary-line">
+      <span>Order total</span>
+      <span>${formatMoney(subtotal)}</span>
+    </div>
+    <div class="checkout-summary-line">
+      <span>Your Loom margin (est.)</span>
+      <span>${formatMoney(marginValue)}</span>
+    </div>
+    <div class="checkout-summary-items">
+      ${supplierLines}
+    </div>
+  `;
+}
+
+function handleCheckoutSubmit(event) {
+  event.preventDefault();
+  const { itemsCount } = calculateCartTotals();
+  if (itemsCount === 0) return;
+
+  const successEl = qs('#checkout-success');
+  successEl.textContent =
+    'Order simulated! In a real store, this is where payments are captured and supplier orders are placed on Alibaba, Amazon, or AliExpress.';
+
+  // Clear cart after simulated payment
+  cart = [];
+  renderCart();
+
+  event.target.reset();
+}
+
+// SECTION: Supplier connections
+function openSupplierHub(url) {
+  window.open(url, '_blank', 'noopener');
+}
+
+// SECTION: Product modal (paste link)
+function openProductModal() {
+  const modal = qs('#product-modal');
+  modal.setAttribute('data-open', 'true');
+  modal.setAttribute('aria-hidden', 'false');
+  const linkInput = qs('#supplier-link');
+  if (linkInput) linkInput.focus();
+}
+
+function closeProductModal() {
+  const modal = qs('#product-modal');
+  modal.setAttribute('data-open', 'false');
+  modal.setAttribute('aria-hidden', 'true');
+}
+
+function handleAddProduct(event) {
+  event.preventDefault();
+  const link = qs('#supplier-link').value.trim();
+  const title = qs('#product-title').value.trim();
+  const price = parseFloat(qs('#product-price').value);
+  const supplier = qs('#product-source').value;
+  const margin = parseFloat(qs('#product-margin').value || '20');
+  const image = qs('#product-image').value.trim();
+  const tagline = qs('#product-tagline').value.trim();
+
+  if (!link || !title || !price || !supplier) return;
+
+  const id = `loom-${Date.now()}`;
+  products.push({
+    id,
+    title,
+    tagline,
+    price,
+    compareAt: undefined,
+    marginPercent: margin,
+    supplier,
+    supplierLabel:
+      supplier === 'alibaba'
+        ? 'Alibaba factory'
+        : supplier === 'amazon'
+        ? 'Amazon listing'
+        : 'AliExpress seller',
+    supplierLink: link,
+    image:
+      image ||
+      'https://images.pexels.com/photos/7156883/pexels-photo-7156883.jpeg?auto=compress&cs=tinysrgb&w=800',
+    isFlash: false,
+  });
+
+  renderProducts();
+  closeProductModal();
+  event.target.reset();
+}
+
+// SECTION: Event handlers wiring
+function wireEvents() {
+  // Product grid actions
+  qs('#product-grid').addEventListener('click', (event) => {
+    const target = event.target;
+    const card = target.closest('.product-card');
+    if (!card) return;
+    const productId = card.dataset.id;
+
+    const action = target.getAttribute('data-action');
+
+    if (action === 'add-to-cart') {
+      addToCart(productId);
+    }
+
+    if (action === 'open-supplier') {
+      const product = products.find((p) => p.id === productId);
+      if (product) window.open(product.supplierLink, '_blank', 'noopener');
+    }
+  });
+
+  // Cart actions
+  qs('#cart-items').addEventListener('click', (event) => {
+    const target = event.target;
+    const row = target.closest('.cart-item');
+    if (!row) return;
+    const productId = row.dataset.id;
+
+    const action = target.getAttribute('data-action');
+
+    if (action === 'increase') updateQuantity(productId, 1);
+    if (action === 'decrease') updateQuantity(productId, -1);
+    if (action === 'remove') removeFromCart(productId);
+  });
+
+  // Filters
+  qsa('.chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const filter = chip.dataset.filter;
+      qsa('.chip').forEach((c) => c.classList.remove('chip-active'));
+      chip.classList.add('chip-active');
+      const searchValue = qs('#search-input').value;
+      renderProducts(filter, searchValue);
+    });
+  });
+
+  // Search
+  qs('#search-input').addEventListener('input', (event) => {
+    const searchValue = event.target.value;
+    const activeChip = qsa('.chip').find((chip) => chip.classList.contains('chip-active'));
+    const filter = activeChip ? activeChip.dataset.filter : 'all';
+    renderProducts(filter, searchValue);
+  });
+
+  // Supplier strip buttons
+  qsa('.supplier-link').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const url = btn.dataset.url;
+      openSupplierHub(url);
+    });
+  });
+
+  // Checkout button scrolls to checkout panel
+  qs('#checkout-button').addEventListener('click', () => {
+    const checkoutPanel = qs('#checkout-panel');
+    checkoutPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  // Simulated pay
+  qs('#checkout-form').addEventListener('submit', handleCheckoutSubmit);
+
+  // Add product modal
+  const openProductButtons = [qs('#open-product-form'), qs('#cta-add-product')].filter(Boolean);
+  openProductButtons.forEach((btn) => btn.addEventListener('click', openProductModal));
+
+  qsa('[data-close-modal]').forEach((btn) => btn.addEventListener('click', closeProductModal));
+  qs('#product-form').addEventListener('submit', handleAddProduct);
+
+  // Close modal on ESC
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      closeProductModal();
+    }
+  });
+}
+
+// SECTION: Init
+function init() {
+  renderProducts();
+  renderCart();
+  wireEvents();
+}
+
+window.addEventListener('DOMContentLoaded', init);
+

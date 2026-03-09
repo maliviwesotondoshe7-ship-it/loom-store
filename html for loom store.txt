@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Loom • Smart Dropshipping Marketplace</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <!-- SECTION: Global App Shell -->
+  <div class="app-shell gradient-mesh grain">
+    <!-- SECTION: Header / Nav -->
+    <header class="header shadow-soft">
+      <div class="header-left">
+        <div class="brand">
+          <div class="brand-mark">L</div>
+          <div class="brand-copy">
+            <span class="brand-name">Loom</span>
+            <span class="brand-tagline">Smart dropshipping marketplace</span>
+          </div>
+        </div>
+        <nav class="nav-links" aria-label="Primary navigation">
+          <button class="nav-link nav-link-active" type="button">Home</button>
+          <button class="nav-link" type="button">Todays Picks</button>
+          <button class="nav-link" type="button">Bundles</button>
+          <button class="nav-link" type="button">Track Order</button>
+        </nav>
+      </div>
+
+      <div class="header-right">
+        <div class="search-bar">
+          <span class="search-icon">🔍</span>
+          <input
+            id="search-input"
+            class="search-input"
+            type="search"
+            placeholder="Search Loom deals, brands, or suppliers"
+            autocomplete="off"
+          />
+        </div>
+
+        <button class="icon-button" id="supplier-hub-toggle" type="button">
+          <span class="icon-button-label">Supplier hub</span>
+        </button>
+
+        <button class="icon-button cart-button" id="cart-toggle" type="button" aria-label="Open cart">
+          <span class="cart-icon">🛒</span>
+          <span class="cart-count" id="cart-count">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- SECTION: Main Layout -->
+    <main class="main">
+      <!-- SECTION: Left Column (Hero + Feed) -->
+      <section class="main-left" aria-label="Featured offers and products">
+        <!-- Hero Deals Banner -->
+        <section class="hero gradient-border shadow-dramatic">
+          <div class="hero-copy">
+            <h1 class="hero-title">Dropship the world, one Loom at a time.</h1>
+            <p class="hero-subtitle">
+              Curated products from <strong>Alibaba</strong>, <strong>Amazon</strong>, and
+              <strong>AliExpress</strong>  all synced into one colorful, Temu-style shop.
+              Loom earns a share when your customers buy. No inventory. All upside.
+            </p>
+            <div class="hero-actions">
+              <button class="btn btn-primary" type="button" id="cta-browse">Browse hot deals</button>
+              <button class="btn btn-ghost" type="button" id="cta-add-product">Paste supplier link</button>
+            </div>
+            <div class="hero-meta">
+              <span class="pill pill-hot">🔥 Up to 60% off supplier pricing</span>
+              <span class="pill pill-safe">✅ Supplier fulfilled  no stock risk</span>
+            </div>
+          </div>
+          <div class="hero-stats">
+            <div class="stat-card">
+              <div class="stat-label">Live suppliers</div>
+              <div class="stat-value" id="stat-suppliers">3</div>
+              <div class="stat-source">Alibaba · Amazon · AliExpress</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Avg. Loom margin</div>
+              <div class="stat-value">18%</div>
+              <div class="stat-source">On completed supplier orders</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION: Supplier connection strip -->
+        <section class="supplier-strip" aria-label="Connected marketplaces">
+          <div class="supplier-pill" data-supplier="alibaba">
+            <div class="supplier-logo supplier-logo-alibaba">A</div>
+            <div class="supplier-text">
+              <span class="supplier-name">Alibaba</span>
+              <span class="supplier-caption">Bulk-friendly, factory direct</span>
+            </div>
+            <button class="supplier-link" type="button" data-url="https://www.alibaba.com/">
+              Open hub
+            </button>
+          </div>
+
+          <div class="supplier-pill" data-supplier="amazon">
+            <div class="supplier-logo supplier-logo-amazon">a</div>
+            <div class="supplier-text">
+              <span class="supplier-name">Amazon</span>
+              <span class="supplier-caption">Prime-ready bestsellers</span>
+            </div>
+            <button class="supplier-link" type="button" data-url="https://www.amazon.com/">
+              Open hub
+            </button>
+          </div>
+
+          <div class="supplier-pill" data-supplier="aliexpress">
+            <div class="supplier-logo supplier-logo-aliexpress">AE</div>
+            <div class="supplier-text">
+              <span class="supplier-name">AliExpress</span>
+              <span class="supplier-caption">Trend dropshipping staples</span>
+            </div>
+            <button class="supplier-link" type="button" data-url="https://www.aliexpress.com/">
+              Open hub
+            </button>
+          </div>
+        </section>
+
+        <!-- SECTION: Quick filters -->
+        <section class="filter-row" aria-label="Product filters">
+          <button class="chip chip-active" data-filter="all" type="button">All</button>
+          <button class="chip" data-filter="alibaba" type="button">Alibaba picks</button>
+          <button class="chip" data-filter="amazon" type="button">Amazon fast ship</button>
+          <button class="chip" data-filter="aliexpress" type="button">AliExpress trends</button>
+          <button class="chip" data-filter="flash" type="button">⚡ Flash deals</button>
+        </section>
+
+        <!-- SECTION: Product grid -->
+        <section class="product-section" aria-label="Product grid">
+          <header class="section-header">
+            <div>
+              <h2 class="section-title">Todays Loom finds</h2>
+              <p class="section-subtitle">All items are fulfilled directly by suppliers. You earn margins when customers buy.</p>
+            </div>
+            <button class="btn btn-subtle" type="button" id="open-product-form">+ Paste product link</button>
+          </header>
+          <div class="product-grid" id="product-grid">
+            <!-- Products will be injected by script.js -->
+          </div>
+        </section>
+      </section>
+
+      <!-- SECTION: Right Column (Cart + Checkout) -->
+      <aside class="main-right" aria-label="Cart and checkout">
+        <div class="cart-panel shadow-soft" id="cart-panel">
+          <header class="cart-header">
+            <h2 class="cart-title">Loom Cart</h2>
+            <span class="cart-supplier-note">Supplier fulfilled • You earn a share after every completed order.</span>
+          </header>
+
+          <div class="cart-body" id="cart-items">
+            <p class="cart-empty">Your cart is empty. Add products from Alibaba, Amazon, or AliExpress to start.</p>
+          </div>
+
+          <footer class="cart-footer">
+            <div class="cart-summary">
+              <div class="cart-line">
+                <span>Items</span>
+                <span id="cart-items-count">0</span>
+              </div>
+              <div class="cart-line">
+                <span>Subtotal</span>
+                <span id="cart-subtotal">$0.00</span>
+              </div>
+              <div class="cart-line cart-line-accent">
+                <span>Your Loom margin (est.)</span>
+                <span id="cart-margin">$0.00</span>
+              </div>
+            </div>
+            <button class="btn btn-primary btn-full" type="button" id="checkout-button" disabled>
+              Review &amp; Pay
+            </button>
+          </footer>
+        </div>
+
+        <!-- SECTION: Checkout panel -->
+        <section class="checkout-panel shadow-soft" id="checkout-panel" aria-label="Checkout">
+          <header class="checkout-header">
+            <h2 class="checkout-title">Checkout</h2>
+            <p class="checkout-subtitle">
+              This is a <strong>simulated checkout</strong> for Loom. Payment is not processed, but the flow
+              mirrors how your real store would work.
+            </p>
+          </header>
+
+          <div class="checkout-body">
+            <div class="checkout-summary" id="checkout-summary">
+              <!-- Populated by script.js -->
+            </div>
+
+            <form class="checkout-form" id="checkout-form">
+              <h3 class="form-title">Shipping details</h3>
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="name">Full name</label>
+                  <input id="name" name="name" type="text" required />
+                </div>
+                <div class="form-field">
+                  <label for="email">Email</label>
+                  <input id="email" name="email" type="email" required />
+                </div>
+                <div class="form-field form-field-full">
+                  <label for="address">Shipping address</label>
+                  <input id="address" name="address" type="text" required />
+                </div>
+                <div class="form-field">
+                  <label for="city">City</label>
+                  <input id="city" name="city" type="text" required />
+                </div>
+                <div class="form-field">
+                  <label for="postal">Postal code</label>
+                  <input id="postal" name="postal" type="text" required />
+                </div>
+              </div>
+
+              <h3 class="form-title">Payment (demo)</h3>
+              <div class="form-grid">
+                <div class="form-field form-field-full">
+                  <label for="card-number">Card number</label>
+                  <input id="card-number" name="card-number" type="text" inputmode="numeric" placeholder="0000 0000 0000 0000" required />
+                </div>
+                <div class="form-field">
+                  <label for="expiry">Expiry</label>
+                  <input id="expiry" name="expiry" type="text" placeholder="MM/YY" required />
+                </div>
+                <div class="form-field">
+                  <label for="cvc">CVC</label>
+                  <input id="cvc" name="cvc" type="text" inputmode="numeric" required />
+                </div>
+              </div>
+
+              <button class="btn btn-primary btn-full" type="submit" id="pay-button">
+                Pay &amp; send to suppliers
+              </button>
+              <p class="fine-print">
+                On confirmation, Loom will simulate an order and mark items for supplier fulfillment.
+                In a real integration, payments would be processed and routed to Alibaba, Amazon, or
+                AliExpress sellers while Loom receives its margin.
+              </p>
+            </form>
+
+            <div class="checkout-success" id="checkout-success" aria-live="polite"></div>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- SECTION: Add product modal (paste link) -->
+    <div class="modal" id="product-modal" aria-hidden="true" role="dialog" aria-modal="false">
+      <div class="modal-backdrop" data-close-modal></div>
+      <div class="modal-body shadow-soft">
+        <header class="modal-header">
+          <h2 class="modal-title">Add a supplier product to Loom</h2>
+          <button class="icon-button" type="button" data-close-modal aria-label="Close">
+            ✕
+          </button>
+        </header>
+        <form class="modal-form" id="product-form">
+          <div class="form-field form-field-full">
+            <label for="supplier-link">Supplier product link</label>
+            <input
+              id="supplier-link"
+              name="supplier-link"
+              type="url"
+              required
+              placeholder="Paste a product URL from Alibaba, Amazon, or AliExpress"
+            />
+            <p class="field-hint">
+              Loom will store this link and use it as the origin for fulfillment. In production, you would
+              also attach your affiliate or tracking parameters.
+            </p>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="product-title">Product title</label>
+              <input id="product-title" name="product-title" type="text" required />
+            </div>
+            <div class="form-field">
+              <label for="product-price">Loom price (USD)</label>
+              <input id="product-price" name="product-price" type="number" min="0" step="0.01" required />
+            </div>
+            <div class="form-field">
+              <label for="product-source">Source marketplace</label>
+              <select id="product-source" name="product-source" required>
+                <option value="">Select a marketplace</option>
+                <option value="alibaba">Alibaba</option>
+                <option value="amazon">Amazon</option>
+                <option value="aliexpress">AliExpress</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="product-margin">Your margin %</label>
+              <input id="product-margin" name="product-margin" type="number" min="0" max="90" step="1" value="20" />
+            </div>
+            <div class="form-field form-field-full">
+              <label for="product-image">Image URL (optional)</label>
+              <input id="product-image" name="product-image" type="url" placeholder="https://" />
+            </div>
+            <div class="form-field form-field-full">
+              <label for="product-tagline">Short tagline (optional)</label>
+              <input id="product-tagline" name="product-tagline" type="text" />
+            </div>
+          </div>
+
+          <button class="btn btn-primary btn-full" type="submit">Add to Loom store</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
